@@ -222,7 +222,7 @@ function Page4({ navigate }) {
 
     const handleKeyPress = (event) => {
       if (event.code === 'Space' && showProceedMessage) {
-        navigate('/page6', { state: { equippedItems } });
+        navigate('/page6', { state: { equippedItems, origin: 'page4' } });
       }
     };
 
@@ -262,7 +262,7 @@ function Page5({ navigate }) {
 
     const handleKeyPress = (event) => {
       if (event.code === 'Space' && showProceedMessage) {
-        navigate('/page6', { state: { equippedItems } });
+        navigate('/page6', { state: { equippedItems, origin: 'page5' } });
       }
     };
 
@@ -287,6 +287,53 @@ function Page5({ navigate }) {
           <p>Press SPACEBAR to proceed</p>
         </div>
       )}
+    </div>
+  );
+}
+
+
+function Page6({ navigate }) {
+  const location = useLocation();
+  const { equippedItems, origin } = location.state || { equippedItems: [], origin: null };
+  const currentAsset = determineCharacterAsset(equippedItems);
+  const [showProceedMessage, setShowProceedMessage] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowProceedMessage(true);
+    }, 3000);
+
+    const handleKeyPress = (event) => {
+      if (event.code === 'Space' && showProceedMessage) {
+        if (battledDog) {
+          navigate('/page102', { state: { equippedItems } });
+        } else {
+          navigate('/page103', { state: { equippedItems } });
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyPress);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('keydown', handleKeyPress);
+    };
+  }, [showProceedMessage, navigate, equippedItems]);
+
+  const battledDog = origin === 'page4';
+  const storyMessage = battledDog
+    ? "You meet Santa. He says: \"Dude, WTF you tried to kill my dog?\" No presents for you this year!" 
+    : "You meet Santa. My dog is a good boy, and he likes you. He says: \"You're a good boy, and you get a present!\"";
+
+  return (
+    <div className="page6-background">
+      <div className="story-box">
+        <p>{storyMessage}</p>
+      </div>
+      <div className="scene-character-display">
+        <img src={currentAsset} alt="Equipped Character" className="scene-character-image" />
+      </div>
     </div>
   );
 }
@@ -321,7 +368,10 @@ function App() {
         <Route path="/page3" element={<Page3 navigate={navigateWithTransition} />} />
         <Route path="/page4" element={<Page4 navigate={navigateWithTransition} />} />
         <Route path="/page5" element={<Page5 navigate={navigateWithTransition} />} />
+        <Route path="/page6" element={<Page6 navigate={navigateWithTransition} />} />
         <Route path="/page101" element={<Page101 navigate={navigateWithTransition} />} />
+        <Route path="/page102" element={<Page102 navigate={navigateWithTransition} />} />
+        <Route path="/page103" element={<Page103 navigate={navigateWithTransition} />} />
       </Routes>
     </div>
   );
@@ -350,6 +400,59 @@ function Page101({ navigate }) {
         <p style={{ fontSize: '1.2em' }}>You tried to battle an angry dog without a sword. What do you think happened?</p>
       </div>
       <h1 className="game-over-heading">GAME OVER</h1>
+      <div className="proceed-box" style={{ marginTop: '20px' }}>
+        <p>Press SPACEBAR to go back</p>
+      </div>
+    </div>
+  );
+}
+
+function Page102({ navigate }) {
+  const navigateBack = () => {
+    navigate('/'); // Navigate back to the character builder
+  };
+
+  useEffect(() => {
+    const handleKeyPress = (event) => {
+      if (event.code === 'Space') {
+        navigateBack();
+      }
+    };
+    window.addEventListener('keydown', handleKeyPress);
+    return () => window.removeEventListener('keydown', handleKeyPress);
+  }, [navigate]);
+
+  return (
+    <div className="game-over-background" style={{ backgroundColor: 'black', color: 'white', height: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+      <div className="story-box end" style={{ textAlign: 'center', marginBottom: '20px' }}>
+        <p style={{ fontSize: '1.2em' }}>You do NOT deserve a present. Come on, you don’t attack Santa’s dog!</p>
+      </div>
+      <h1 className="game-over-heading">GAME OVER</h1>
+      <div className="proceed-box" style={{ marginTop: '20px' }}>
+        <p>Press SPACEBAR to go back</p>
+      </div>
+    </div>
+  );
+}
+
+function Page103({ navigate }) {
+  const navigateBack = () => {
+    navigate('/'); // Navigate back to the character builder
+  };
+
+  useEffect(() => {
+    const handleKeyPress = (event) => {
+      if (event.code === 'Space') {
+        navigateBack();
+      }
+    };
+    window.addEventListener('keydown', handleKeyPress);
+    return () => window.removeEventListener('keydown', handleKeyPress);
+  }, [navigate]);
+
+  return (
+    <div className="game-over-background" style={{ backgroundColor: 'black', color: 'white', height: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+      <h1 className="game-over-heading">MERRY CHRISTMAS!</h1>
       <div className="proceed-box" style={{ marginTop: '20px' }}>
         <p>Press SPACEBAR to go back</p>
       </div>

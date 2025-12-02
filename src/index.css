@@ -266,7 +266,19 @@ h1 {
   color: white; /* Make text visible on dark background */
 }
 
-.page3-background h2, .page3-background p, .page3-background div.character-state p, .page5-background p, .page4-background p{
+.page6-background {
+  background-image: url('/forrest-6.png');
+  background-size: cover;
+  background-position: center;
+  min-height: 100vh; /* Make sure it covers the full viewport height */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: white; /* Make text visible on dark background */
+}
+
+.page3-background h2, .page3-background p, .page3-background div.character-state p, .page5-background p, .page4-background p, .page6-background p{
   color: white;
 }
 
