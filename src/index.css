@@ -240,10 +240,33 @@ h1 {
   justify-content: center;
   align-items: center;
   color: white; /* Make text visible on dark background */
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7); /* Add text shadow for better readability */
 }
 
-.page3-background h2, .page3-background p, .page3-background div.character-state p{
+.page4-background {
+  background-image: url('/forrest-2.png');
+  background-size: cover;
+  background-position: center;
+  min-height: 100vh; /* Make sure it covers the full viewport height */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: white; /* Make text visible on dark background */
+}
+
+.page5-background {
+  background-image: url('/forrest-5.png');
+  background-size: cover;
+  background-position: center;
+  min-height: 100vh; /* Make sure it covers the full viewport height */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: white; /* Make text visible on dark background */
+}
+
+.page3-background h2, .page3-background p, .page3-background div.character-state p, .page5-background p, .page4-background p{
   color: white;
 }
 
@@ -341,4 +364,14 @@ h1 {
   0% { opacity: 0; }
   50% { opacity: 1; }
   100% { opacity: 0; }
+}
+
+.story-box.end p {
+  color: #fff;
+}
+
+.game-over-heading {
+  font-family: 'Press Start 2P', cursive; /* Retro font */
+  color: red;
+  font-size: 3em;
 }

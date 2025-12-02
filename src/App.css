@@ -40,3 +40,21 @@
 .read-the-docs {
   color: #888;
 }
+
+.fade-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: black;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease-in-out, visibility 0.5s ease-in-out;
+  z-index: 1000; /* Ensure it's on top of other content */
+}
+
+.fade-overlay.is-transitioning {
+  opacity: 1;
+  visibility: visible;
+}

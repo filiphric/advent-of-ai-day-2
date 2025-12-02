@@ -15,9 +15,8 @@ const determineCharacterAsset = (items) => {
   return "/nothing.png"; // Fallback
 };
 
-function CharacterBuilder() {
+function CharacterBuilder({ navigate }) {
   const [equippedItems, setEquippedItems] = useState([]); // Store item names as strings
-  const navigate = useNavigate();
 
   const toggleItem = (item) => {
     setEquippedItems((prevEquipped) => {
@@ -96,9 +95,8 @@ function CharacterBuilder() {
   );
 }
 
-function Page2() {
+function Page2({ navigate }) {
   const location = useLocation();
-  const navigate = useNavigate();
   const { equippedItems } = location.state || { equippedItems: [] };
   const [showProceedMessage, setShowProceedMessage] = useState(false);
 
@@ -140,9 +138,8 @@ function Page2() {
   );
 }
 
-function Page3() {
+function Page3({ navigate }) {
   const location = useLocation();
-  const navigate = useNavigate();
   const { equippedItems } = location.state || { equippedItems: [] };
 
   const [showChoices, setShowChoices] = useState(false);
@@ -170,7 +167,12 @@ function Page3() {
         if (selectedChoice === 0) {
           navigate('/page5', { state: { equippedItems } });
         } else {
-          navigate('/page4', { state: { equippedItems } });
+          // Battle with the dog
+          if (equippedItems.includes('sword')) {
+            navigate('/page4', { state: { equippedItems } });
+          } else {
+            navigate('/page101', { state: { equippedItems } });
+          }
         }
       }
     };
@@ -207,44 +209,84 @@ function Page3() {
   );
 }
 
-function Page4() {
+function Page4({ navigate }) {
   const location = useLocation();
-  const navigate = useNavigate();
   const { equippedItems } = location.state || { equippedItems: [] };
   const currentAsset = determineCharacterAsset(equippedItems);
+  const [showProceedMessage, setShowProceedMessage] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowProceedMessage(true);
+    }, 3000);
+
+    const handleKeyPress = (event) => {
+      if (event.code === 'Space' && showProceedMessage) {
+        navigate('/page6', { state: { equippedItems } });
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyPress);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('keydown', handleKeyPress);
+    };
+  }, [showProceedMessage, navigate, equippedItems]);
 
   return (
-    <div className="page-placeholder-background">
+    <div className="page4-background">
       <div className="story-box">
-        <p>You searched for another path. Page 4!</p>
+        <p>The dog, angry and hungry, attacks you. After a fierce battle, you manage to scare the dog off and continue your journey.</p>
       </div>
       <div className="scene-character-display">
         <img src={currentAsset} alt="Equipped Character" className="scene-character-image" />
       </div>
-      <button onClick={() => navigate('/')} className="start-game-button" style={{ position: 'absolute', bottom: '20px' }}>
-        Back to Character Builder
-      </button>
+      <div className="proceed-box">
+        <p>Press SPACEBAR to proceed</p>
+      </div>
     </div>
   );
 }
 
-function Page5() {
+function Page5({ navigate }) {
   const location = useLocation();
-  const navigate = useNavigate();
   const { equippedItems } = location.state || { equippedItems: [] };
   const currentAsset = determineCharacterAsset(equippedItems);
+  const [showProceedMessage, setShowProceedMessage] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowProceedMessage(true);
+    }, 3000);
+
+    const handleKeyPress = (event) => {
+      if (event.code === 'Space' && showProceedMessage) {
+        navigate('/page6', { state: { equippedItems } });
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyPress);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('keydown', handleKeyPress);
+    };
+  }, [showProceedMessage, navigate, equippedItems]);
 
   return (
-    <div className="page-placeholder-background">
+    <div className="page5-background">
       <div className="story-box">
-        <p>You entered the cave. Page 5!</p>
+        <p>The dog, surprised by you affection, calms down and starts to wag its tail. It seems to like you.</p>
       </div>
       <div className="scene-character-display">
         <img src={currentAsset} alt="Equipped Character" className="scene-character-image" />
       </div>
-      <button onClick={() => navigate('/')} className="start-game-button" style={{ position: 'absolute', bottom: '20px' }}>
-        Back to Character Builder
-      </button>
+      {showProceedMessage && (
+        <div className="proceed-box">
+          <p>Press SPACEBAR to proceed</p>
+        </div>
+      )}
     </div>
   );
 }
@@ -279,9 +321,38 @@ function App() {
         <Route path="/page3" element={<Page3 navigate={navigateWithTransition} />} />
         <Route path="/page4" element={<Page4 navigate={navigateWithTransition} />} />
         <Route path="/page5" element={<Page5 navigate={navigateWithTransition} />} />
+        <Route path="/page101" element={<Page101 navigate={navigateWithTransition} />} />
       </Routes>
     </div>
   );
 }
 
 export default App;
+
+function Page101({ navigate }) {
+  const navigateBack = () => {
+    navigate('/'); // Navigate back to the character builder
+  };
+
+  useEffect(() => {
+    const handleKeyPress = (event) => {
+      if (event.code === 'Space') {
+        navigateBack();
+      }
+    };
+    window.addEventListener('keydown', handleKeyPress);
+    return () => window.removeEventListener('keydown', handleKeyPress);
+  }, [navigate]);
+
+  return (
+    <div className="game-over-background" style={{ backgroundColor: 'black', color: 'white', height: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+      <div className="story-box end" style={{ textAlign: 'center', marginBottom: '20px' }}>
+        <p style={{ fontSize: '1.2em' }}>You tried to battle an angry dog without a sword. What do you think happened?</p>
+      </div>
+      <h1 className="game-over-heading">GAME OVER</h1>
+      <div className="proceed-box" style={{ marginTop: '20px' }}>
+        <p>Press SPACEBAR to go back</p>
+      </div>
+    </div>
+  );
+}
