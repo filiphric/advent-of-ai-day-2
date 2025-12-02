@@ -1,15 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
 import './App.css';
 
-// Assuming your base character is 'nothing.png'
-// And combined assets are named like 'sword-shield.png', 'helmet-sword.png', etc.
-// The order might matter for filenames, or we might need to sort them.
-// For now, I'll assume assets exist for all valid combinations.
-
+// Reusable character asset determination function
+const determineCharacterAsset = (items) => {
+  if (!items || items.length === 0) {
+    return "/nothing.png";
+  } else if (items.length === 1) {
+    return `/${items[0]}.png`;
+  } else if (items.length === 2) {
+    const sortedItems = [...items].sort();
+    return `/${sortedItems[0]}-${sortedItems[1]}.png`;
+  }
+  return "/nothing.png"; // Fallback
+};
 
 function CharacterBuilder() {
   const [equippedItems, setEquippedItems] = useState([]); // Store item names as strings
+  const navigate = useNavigate();
 
   const toggleItem = (item) => {
     setEquippedItems((prevEquipped) => {
@@ -28,19 +36,6 @@ function CharacterBuilder() {
         }
       }
     });
-  };
-
-  const determineCharacterAsset = (items) => {
-    if (items.length === 0) {
-      return "/nothing.png";
-    } else if (items.length === 1) {
-      return `/${items[0]}.png`; // e.g., /sword.png
-    } else if (items.length === 2) {
-      // Sort items alphabetically to ensure consistent filename (e.g., helmet-sword vs sword-helmet)
-      const sortedItems = [...items].sort();
-      return `/${sortedItems[0]}-${sortedItems[1]}.png`; // e.g., /helmet-sword.png
-    }
-    return "/nothing.png"; // Fallback
   };
 
   const currentAsset = determineCharacterAsset(equippedItems);
@@ -62,6 +57,10 @@ function CharacterBuilder() {
         disabled: !canEquipMore,
       };
     }
+  };
+
+  const handleStartGame = () => {
+    navigate('/game', { state: { equippedItems } });
   };
 
   return (
@@ -90,9 +89,9 @@ function CharacterBuilder() {
         })}
       </div>
       <br />
-      <Link to="/game" state={{ equippedItems }}>
-        <button className="start-game-button">Start the Game</button>
-      </Link>
+      <button onClick={handleStartGame} className="start-game-button">
+        Start the Game
+      </button>
     </div>
   );
 }
@@ -120,19 +119,7 @@ function Page2() {
       clearTimeout(timer);
       window.removeEventListener('keydown', handleKeyPress);
     };
-  }, [showProceedMessage, navigate, equippedItems]); // Depend on showProceedMessage to re-attach handler
-
-  const determineCharacterAsset = (items) => {
-    if (items.length === 0) {
-      return "/nothing.png";
-    } else if (items.length === 1) {
-      return `/${items[0]}.png`;
-    } else if (items.length === 2) {
-      const sortedItems = [...items].sort();
-      return `/${sortedItems[0]}-${sortedItems[1]}.png`;
-    }
-    return "/nothing.png"; // Fallback
-  };
+  }, [showProceedMessage, navigate, equippedItems]);
 
   const currentAsset = determineCharacterAsset(equippedItems);
 
@@ -141,8 +128,8 @@ function Page2() {
       <div className="story-box">
         <p>You entered a magical forrest. Your path will lead you to a great adventure. But enter humbly, for the forest does not take kindly to those who are not prepared.</p>
       </div>
-      <div className="character-display">
-        <img src={currentAsset} alt="Equipped Character" className="character-base-image" />
+      <div className="scene-character-display">
+        <img src={currentAsset} alt="Equipped Character" className="scene-character-image" />
       </div>
       {showProceedMessage && (
         <div className="proceed-box">
@@ -155,26 +142,143 @@ function Page2() {
 
 function Page3() {
   const location = useLocation();
+  const navigate = useNavigate();
   const { equippedItems } = location.state || { equippedItems: [] };
-  // You can use equippedItems here to display the character or affect game logic
+
+  const [showChoices, setShowChoices] = useState(false);
+  const [selectedChoice, setSelectedChoice] = useState(0); // 0 for first, 1 for second
+
+  const choices = [
+    "Pet the dog",
+    "Battle with the dog"
+  ];
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowChoices(true);
+    }, 3000);
+
+    const handleKeyPress = (event) => {
+      if (!showChoices) return; // Don't react to key presses until choices are visible
+
+      if (event.code === 'ArrowUp') {
+        setSelectedChoice((prev) => (prev === 0 ? choices.length - 1 : prev - 1));
+      } else if (event.code === 'ArrowDown') {
+        setSelectedChoice((prev) => (prev === choices.length - 1 ? 0 : prev + 1));
+      } else if (event.code === 'Space') {
+        event.preventDefault(); // Prevent default spacebar action (like scrolling)
+        if (selectedChoice === 0) {
+          navigate('/page5', { state: { equippedItems } });
+        } else {
+          navigate('/page4', { state: { equippedItems } });
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyPress);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('keydown', handleKeyPress);
+    };
+  }, [showChoices, selectedChoice, navigate, equippedItems]);
+
+  const currentAsset = determineCharacterAsset(equippedItems);
+
   return (
-    <div className="page3-container">
-      <h1>Page 3: The Adventure Continues!</h1>
-      <p>Your equipped items: {equippedItems.join(', ')}</p>
-      <Link to="/">
-        <button>Back to Character Builder</button>
-      </Link>
+    <div className="page3-background">
+      <div className="story-box">
+        <p>You come across a not so friendly looking dog. It looks hungry, angry and ready to attack you. What do you do?</p>
+      </div>
+      <div className="scene-character-display">
+        <img src={currentAsset} alt="Equipped Character" className="scene-character-image" />
+      </div>
+      {showChoices && (
+        <div className="proceed-box choice-box">
+          {choices.map((choice, index) => (
+            <p key={index} className={selectedChoice === index ? 'selected-choice' : ''}>
+              {selectedChoice === index ? ">> " : "\u00A0\u00A0\u00A0"}{choice}
+            </p>
+          ))}
+          <p className="instruction">Use Arrows to choose, Spacebar to confirm.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Page4() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { equippedItems } = location.state || { equippedItems: [] };
+  const currentAsset = determineCharacterAsset(equippedItems);
+
+  return (
+    <div className="page-placeholder-background">
+      <div className="story-box">
+        <p>You searched for another path. Page 4!</p>
+      </div>
+      <div className="scene-character-display">
+        <img src={currentAsset} alt="Equipped Character" className="scene-character-image" />
+      </div>
+      <button onClick={() => navigate('/')} className="start-game-button" style={{ position: 'absolute', bottom: '20px' }}>
+        Back to Character Builder
+      </button>
+    </div>
+  );
+}
+
+function Page5() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { equippedItems } = location.state || { equippedItems: [] };
+  const currentAsset = determineCharacterAsset(equippedItems);
+
+  return (
+    <div className="page-placeholder-background">
+      <div className="story-box">
+        <p>You entered the cave. Page 5!</p>
+      </div>
+      <div className="scene-character-display">
+        <img src={currentAsset} alt="Equipped Character" className="scene-character-image" />
+      </div>
+      <button onClick={() => navigate('/')} className="start-game-button" style={{ position: 'absolute', bottom: '20px' }}>
+        Back to Character Builder
+      </button>
     </div>
   );
 }
 
 function App() {
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [transitionTo, setTransitionTo] = useState(null);
+  const internalNavigate = useNavigate();
+
+  const navigateWithTransition = useCallback((path, options) => {
+    setIsTransitioning(true);
+    setTransitionTo({ path, options });
+  }, []);
+
+  useEffect(() => {
+    if (isTransitioning && transitionTo) {
+      const timer = setTimeout(() => {
+        internalNavigate(transitionTo.path, transitionTo.options);
+        setIsTransitioning(false);
+        setTransitionTo(null);
+      }, 500); // Duration of the fade-out animation
+      return () => clearTimeout(timer);
+    }
+  }, [isTransitioning, transitionTo, internalNavigate]);
+
   return (
     <div className="App">
+      {isTransitioning && <div className="fade-overlay is-transitioning"></div>}
       <Routes>
-        <Route path="/" element={<CharacterBuilder />} />
-        <Route path="/game" element={<Page2 />} />
-        <Route path="/page3" element={<Page3 />} />
+        <Route path="/" element={<CharacterBuilder navigate={navigateWithTransition} />} />
+        <Route path="/game" element={<Page2 navigate={navigateWithTransition} />} />
+        <Route path="/page3" element={<Page3 navigate={navigateWithTransition} />} />
+        <Route path="/page4" element={<Page4 navigate={navigateWithTransition} />} />
+        <Route path="/page5" element={<Page5 navigate={navigateWithTransition} />} />
       </Routes>
     </div>
   );
